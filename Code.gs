@@ -34,7 +34,8 @@ function doGet(e) {
     if (action === "getData") {
       return handleGetData();
     } else if (action === "ping") {
-      return jsonResponse({ status: "ok", timestamp: new Date().toISOString() });
+      const lastUpdate = PropertiesService.getScriptProperties().getProperty("LAST_UPDATE") || "0";
+      return jsonResponse({ status: "ok", lastUpdate, timestamp: new Date().toISOString() });
     }
 
     return jsonResponse({ error: "Unknown action" }, 400);
@@ -301,5 +302,10 @@ function jsonResponse(data, code) {
 function onSheetEdit(e) {
   const cache = CacheService.getScriptCache();
   cache.remove(CACHE_KEY);
-  Logger.log("Cache invalidated due to sheet edit at: " + new Date().toISOString());
+  
+  // Save last update timestamp
+  const now = new Date().getTime().toString();
+  PropertiesService.getScriptProperties().setProperty("LAST_UPDATE", now);
+  
+  Logger.log("Cache invalidated and LAST_UPDATE set to " + now);
 }

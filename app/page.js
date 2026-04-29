@@ -94,7 +94,7 @@ export default function Dashboard() {
   const [sortDir, setSortDir] = useState("asc"); // asc = low DOH first (critical)
   const [expandedRow, setExpandedRow] = useState(null);
 
-  const intervalRef = useRef(null);
+  const lastUpdateRef = useRef(null);
 
   const fetchData = useCallback(async () => {
     try {
@@ -115,8 +115,32 @@ export default function Dashboard() {
 
   useEffect(() => {
     fetchData();
-    intervalRef.current = setInterval(fetchData, 1 * 60 * 1000); // refresh every 1 min
-    return () => clearInterval(intervalRef.current);
+
+    // 1. Full safety refresh every 10 mins
+    const mainInterval = setInterval(fetchData, 10 * 60 * 1000);
+
+    // 2. Fast ping for instant updates every 10 seconds
+    const pingInterval = setInterval(async () => {
+      try {
+        const res = await fetch("/api/doh?action=ping", { cache: "no-store" });
+        if (!res.ok) return;
+        const json = await res.json();
+        if (json.lastUpdate && json.lastUpdate !== lastUpdateRef.current) {
+          if (lastUpdateRef.current !== null) {
+            console.log("Sheet update detected! Refreshing...");
+            fetchData();
+          }
+          lastUpdateRef.current = json.lastUpdate;
+        }
+      } catch (e) {
+        console.warn("Ping failed", e);
+      }
+    }, 10 * 1000);
+
+    return () => {
+      clearInterval(mainInterval);
+      clearInterval(pingInterval);
+    };
   }, [fetchData]);
 
   // Filtered + sorted data
