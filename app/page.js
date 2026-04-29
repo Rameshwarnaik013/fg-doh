@@ -245,11 +245,12 @@ export default function Dashboard() {
             style={{
               background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.09)",
               borderRadius: 8, color: "#e8eaf0", padding: "8px 12px", fontSize: 13,
-              fontFamily: "'DM Sans', sans-serif", outline: "none", cursor: "pointer"
+              fontFamily: "'DM Sans', sans-serif", outline: "none", cursor: "pointer",
+              colorScheme: "dark"
             }}
           >
-            <option value="All">All Origins</option>
-            {origins.map(o => <option key={o} value={o}>{o}</option>)}
+            <option value="All" style={{ background: "#0f1318", color: "#e8eaf0" }}>All Origins</option>
+            {origins.map(o => <option key={o} value={o} style={{ background: "#0f1318", color: "#e8eaf0" }}>{o}</option>)}
           </select>
 
           {/* Status Filter */}
@@ -259,12 +260,13 @@ export default function Dashboard() {
             style={{
               background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.09)",
               borderRadius: 8, color: "#e8eaf0", padding: "8px 12px", fontSize: 13,
-              fontFamily: "'DM Sans', sans-serif", outline: "none", cursor: "pointer"
+              fontFamily: "'DM Sans', sans-serif", outline: "none", cursor: "pointer",
+              colorScheme: "dark"
             }}
           >
-            <option value="All">All Statuses</option>
+            <option value="All" style={{ background: "#0f1318", color: "#e8eaf0" }}>All Statuses</option>
             {Object.keys(STATUS_CONFIG).map(s => (
-              <option key={s} value={s}>{STATUS_CONFIG[s].emoji} {s}</option>
+              <option key={s} value={s} style={{ background: "#0f1318", color: "#e8eaf0" }}>{STATUS_CONFIG[s].emoji} {s}</option>
             ))}
           </select>
 
