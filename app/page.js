@@ -115,7 +115,7 @@ export default function Dashboard() {
 
   useEffect(() => {
     fetchData();
-    intervalRef.current = setInterval(fetchData, 5 * 60 * 1000); // refresh every 5 min
+    intervalRef.current = setInterval(fetchData, 1 * 60 * 1000); // refresh every 1 min
     return () => clearInterval(intervalRef.current);
   }, [fetchData]);
 
