@@ -100,7 +100,8 @@ function computeFgDoh(soData, inhandData) {
 
   // --- Step 1: Build SO aggregation per Item Code + Origin ---
   // Key: "ItemCode|||Origin"
-  const soMap = {}; // key -> { totalQty, uniqueDates: Set, itemName }
+  const soMap = {}; // key -> { totalQty, itemName }
+  const globalUniqueDates = new Set();
 
   soData.forEach(row => {
     const itemCode = String(row["Item Code"] || "").trim();
@@ -118,16 +119,19 @@ function computeFgDoh(soData, inhandData) {
       dateStr = String(rawDate).split("T")[0].split(" ")[0];
     }
 
+    if (dateStr) globalUniqueDates.add(dateStr);
+
     const soQtyUnits = parseFloat(row["Qty"]) || 0; // Units column from SO tab
 
     const key = `${itemCode}|||${origin}`;
     if (!soMap[key]) {
-      soMap[key] = { totalQty: 0, totalQtyUnits: 0, uniqueDates: new Set(), itemName, itemCode, origin };
+      soMap[key] = { totalQty: 0, totalQtyUnits: 0, itemName, itemCode, origin };
     }
     soMap[key].totalQty += stockQty;
     soMap[key].totalQtyUnits += soQtyUnits;
-    if (dateStr) soMap[key].uniqueDates.add(dateStr);
   });
+
+  const uniqueDays = globalUniqueDates.size;
 
   // --- Step 2: Check last-30-day demand ---
   const cutoff = new Date(now);
@@ -192,10 +196,8 @@ function computeFgDoh(soData, inhandData) {
     // ── KG mode ──────────────────────────────────────────────
     let avgDailyDemand = 0;
     let totalSoQty     = 0;
-    let uniqueDays     = 0;
 
     if (so) {
-      uniqueDays     = so.uniqueDates.size;
       totalSoQty     = so.totalQty;
       avgDailyDemand = uniqueDays > 0 ? totalSoQty / uniqueDays : 0;
     }
